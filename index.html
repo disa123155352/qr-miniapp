@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>QR Pay</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/jsqr/dist/jsQR.js"></script>
+</head>
+
+<body>
+  <h2>Сканирование QR</h2>
+  <video id="video" style="width:100%"></video>
+  <canvas id="canvas" hidden></canvas>
+  <p id="text">Наведи камеру на QR</p>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const text = document.getElementById('text');
+const ctx = canvas.getContext('2d');
+
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+.then(stream => {
+  video.srcObject = stream;
+  requestAnimationFrame(scan);
+});
+
+function scan() {
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, canvas.width, canvas.height);
+
+    if (code) {
+      text.innerText = "QR найден: " + code.data;
+      return;
+    }
+  }
+  requestAnimationFrame(scan);
+}
+</script>
+
+</body>
+</html>
